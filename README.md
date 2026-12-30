@@ -10,6 +10,9 @@ I'm a third-year Computer Engineering student at KOSEN-KMITL in Thailand, intere
 
 ## Featured projects
 
+<p align="center"><img src="./assets/repo-nebula.svg" width="100%" alt="Nebula (in development): a multi-cloud GPU platform for training, serving and observing AI workloads. Built so far: web console and a Go API on a local cluster. Built with Go, Kubernetes, TanStack, OpenAPI." /></p>
+<p align="center">Private repository · in development</p>
+
 <p align="center"><a href="https://github.com/siripat01/room_booking"><img src="./assets/repo-roomflow.svg" width="100%" alt="RoomFlow: a room and resource booking platform for schools and organizations, with approvals, waitlists, and QR check-in. Built with TypeScript, Prisma, PostgreSQL." /></a></p>
 <p align="center"><a href="https://github.com/siripat01/room_booking">Repository</a> · <a href="https://kosenroomflow.dev/">Live demo</a></p>
 

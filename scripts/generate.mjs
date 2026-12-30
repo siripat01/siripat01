@@ -444,7 +444,60 @@ ${text(c.x, c.y === 204 ? 188 : 264, c.label, { size: 11, mono: true, anchor: "m
   return { body, css: css.join("\n"), defs: defs.join("\n") };
 }
 
+function nebulaScene() {
+  const cycle = 10;
+  const css = [];
+  const show = (name, from, to, inner) => {
+    const r = reveal(name, from, cycle, { to, dy: 4 });
+    css.push(r.css);
+    return `<g class="${r.cls}">${inner}</g>`;
+  };
+
+  let body = `<path d="M695 74C695 100 602 96 602 122M695 74C695 100 788 96 788 122" stroke="#30363d" stroke-width="2" fill="none"/>`;
+  body += rect(615, 32, 160, 42, 12, "#161b22", 'stroke="url(#accent)" stroke-width="1.5"');
+  body += text(695, 58, "Nebula API", { size: 14, weight: 700, anchor: "middle", fill: "#f0f6fc" });
+
+  [
+    { x: 520, name: "AWS EKS", price: "$$", color: "#f0883e" },
+    { x: 706, name: "GCP GKE", price: "$ cheapest", color: "#3fb950" },
+  ].forEach((cluster, i) => {
+    body += rect(cluster.x, 122, 164, 104, 12, "#161b22", 'stroke="#30363d"');
+    body += text(cluster.x + 12, 145, cluster.name, { size: 12, weight: 700, fill: "#f0f6fc" });
+    body += show(`price${i}`, 14, 88, text(cluster.x + 154, 145, cluster.price, { size: 10, anchor: "end", mono: true, fill: cluster.color }));
+    for (let g = 0; g < 4; g++) {
+      const gx = cluster.x + 14 + g * 35;
+      body += rect(gx, 160, 30, 46, 6, "#0d1117", 'stroke="#30363d"');
+      body += text(gx + 15, 219, "GPU", { size: 8.5, anchor: "middle", mono: true, fill: "#6e7681" });
+      if (i === 1) body += show(`gpu${g}`, 46 + g * 6, 82, rect(gx + 3, 163, 24, 40, 4, "url(#accent)"));
+    }
+  });
+
+  body += show("chosen", 40, 82, rect(706, 122, 164, 104, 12, "none", 'stroke="#3fb950" stroke-width="2"'));
+  body += `<circle class="job" r="6" fill="#d2a8ff"/>`;
+  body +=
+    show("step1", 8, 24, text(695, 254, "1 · dry run compares price", { size: 12.5, anchor: "middle", mono: true, fill: "#d2a8ff" })) +
+    show("step2", 32, 70, text(695, 254, "2 · place on the cheapest cluster", { size: 12.5, anchor: "middle", mono: true, fill: "#3fb950" })) +
+    show("step3", 78, 92, text(695, 254, "3 · idle GPUs scale to zero", { size: 12.5, anchor: "middle", mono: true, fill: "#79c0ff" }));
+  body += text(695, 281, "illustration of the target design", { size: 10.5, anchor: "middle", fill: "#6e7681" });
+
+  css.push(`.job{offset-path:path("M695 74C695 100 788 96 788 122");animation:job ${cycle}s ease-in-out infinite}
+@keyframes job{0%,30%{offset-distance:0%;opacity:0}33%{opacity:1}44%{offset-distance:100%;opacity:1}47%,100%{offset-distance:100%;opacity:0}}`);
+
+  return { body, css: css.join("\n") };
+}
+
 const PROJECTS = [
+  {
+    file: "repo-nebula", name: "Nebula", scene: nebulaScene, badge: "IN DEVELOPMENT",
+    accent: "#a371f7", accent2: "#58a6ff",
+    lines: ["Multi-cloud GPU platform for training, serving", "and observing AI workloads. Built so far: web", "console and a Go API on a local cluster."],
+    tags: ["Go", "Kubernetes", "TanStack", "OpenAPI"],
+    // Private repository: the workflow token cannot read it, so these are a fixed snapshot.
+    snapshot: {
+      commits: 129, merged: 5, weekly: [1, 56, 34, 5, 2, 2, 1, 1, 9, 9, 1, 8],
+      sparkLabel: "commits per day, 13–24 Dec", footer: "Private repo · numbers as of 30 Dec 2026",
+    },
+  },
   {
     file: "repo-roomflow", repo: "room_booking", name: "RoomFlow", scene: roomflowScene,
     accent: "#58a6ff", accent2: "#bc8cff",
@@ -475,6 +528,10 @@ function repoCard(project, stats) {
   const scene = project.scene();
   let body = text(32, 52, project.name, { size: 28, weight: 800, fill: "#f0f6fc" });
   body += rect(32, 64, 56, 4, 2, "url(#accent)");
+  if (project.badge) {
+    body += rect(150, 31, 128, 24, 12, "#161b22", 'stroke="url(#accent)"');
+    body += text(214, 47, project.badge, { size: 10.5, weight: 700, anchor: "middle", fill: "#d2a8ff" });
+  }
   project.lines.forEach((l, i) => (body += text(32, 96 + i * 21, l, { size: 14.5, fill: "#adbac7" })));
 
   let x = 32;
@@ -491,9 +548,9 @@ function repoCard(project, stats) {
   if (stats.merged) body += figure(132, num(stats.merged), "my merged PRs");
   if (stats.weekly.some(Boolean)) {
     body += sparkline(stats.weekly, 254, 200, 208, 34);
-    body += text(254, 249, `commits per week, last ${WEEKS} weeks`, { size: 11.5, fill: "#8b949e" });
+    body += text(254, 249, stats.sparkLabel ?? `commits per week, last ${WEEKS} weeks`, { size: 11.5, fill: "#8b949e" });
   }
-  body += text(32, 280, `Last push ${date(stats.pushedAt)}`, { size: 11.5, mono: true, fill: "#6e7681" });
+  body += text(32, 280, stats.footer ?? `Last push ${date(stats.pushedAt)}`, { size: 11.5, mono: true, fill: "#6e7681" });
   body += `<path d="M490 24V276" stroke="#21262d"/>`;
   body += scene.body;
 
@@ -634,8 +691,8 @@ await mkdir(out, { recursive: true });
 await writeFile(new URL("hero.svg", out), hero());
 await writeFile(new URL("activity.svg", out), activity(profile));
 for (const project of PROJECTS) {
-  const stats = await repoData(project.repo, profile.id);
+  const stats = project.snapshot ?? (await repoData(project.repo, profile.id));
   await writeFile(new URL(`${project.file}.svg`, out), repoCard(project, stats));
-  console.log(project.repo, stats.commits, "commits,", stats.merged, "merged PRs");
+  console.log(project.name, stats.commits, "commits,", stats.merged, "merged PRs");
 }
 console.log(`${profile.total} contributions, ${profile.prsOpened} PRs, ${profile.prsMerged} merged`);
